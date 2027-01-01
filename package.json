@@ -10,8 +10,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/archivo": "^6.0.2",
-    "@fontsource-variable/literata": "^6.0.3",
-    "astro": "^7.5.8"
+    "@fontsource-variable/jetbrains-mono": "^6.0.3",
+    "@fontsource-variable/onest": "^6.0.2",
+    "astro": "^7.5.8",
+    "motion": "^15.1.0"
   }
 }

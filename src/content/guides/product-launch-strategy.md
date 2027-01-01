@@ -214,7 +214,7 @@ Copy the eight lines and fill in the brackets. The examples are for our made-up 
 
    *Write to every sign-up within two days. Compare with the goal on 7 April.*
 
-If you can't fill in a line, work on that next. If it's the evidence, go back to [knowing the customer](https://spectr.work/#know-the-customer) and book five conversations before you design anything.
+If you can't fill in a line, work on that next. If it's the evidence, go back to talking to customers (more notes on [the blog](/blog/)) and book five conversations before you design anything.
 
 ## Frequently asked questions
 

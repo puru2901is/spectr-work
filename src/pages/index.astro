@@ -1,58 +1,375 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Spectrum from '../components/Spectrum.astro';
-import { stages, tools, toolLink } from '../data/map';
-const all = await getCollection('guides');
-const live = new Set(all.map((g) => g.id));
-// Articles that are not on the map (UpCite can publish any topic) are still listed, newest first.
-const planned = new Set(stages.flatMap((s) => s.items).map((i) => i.slug));
-const extra = all.filter((g) => !planned.has(g.id)).sort((a, b) => +b.data.date - +a.data.date);
-const total = stages.reduce((a, s) => a + s.items.length, 0);
-const written = stages.flatMap((s) => s.items).filter((i) => live.has(i.slug)).length;
+import RollButton from '../components/RollButton.astro';
+import {
+  faqGroups,
+  featuredWork,
+  heroShowcase,
+  pillars,
+  services,
+  studioMeta,
+} from '../data/studio';
+
+const guides = (await getCollection('guides')).sort((a, b) => +b.data.date - +a.data.date);
+const latestGuide = guides[0];
+
+const heroHeadlineWords = 'AI products deserve engineering that holds up.'.split(' ');
+const manifestoWords =
+  'Suddenly your AI workflow stops breaking under real traffic, your cloud bill makes sense, and your MVP is actually ready for paying customers.'.split(
+    ' ',
+  );
+
+const stackItems = [
+  'FastMCP',
+  'AWS Step Functions',
+  'S3 Vectors',
+  'PostgreSQL',
+  'Kafka',
+  'ClickHouse',
+  'Qdrant',
+  'Docker',
+  'Python',
+  'TypeScript',
+];
 ---
-<Base title="spectr: the complete guide for startup founders" description="Free, practical guides for founders, from finding a problem to getting customers and running the company.">
-  <section class="hero">
-    <h1>Everything a founder has to figure out, in order.</h1>
-    <p class="lede">Nine stages, from knowing your customer to running the company. Each guide covers one job and ends with something to do for your own startup.</p>
-    <Spectrum live={live} />
-    <p class="key">Each line is a guide. {written === 0 ? 'The first ones are being written now.' : `${written} of ${total} ${written === 1 ? 'is' : 'are'} written so far.`}</p>
-  </section>
 
-  <section id="guide" class="stages" aria-label="The guide">
-    {stages.map((s, k) => (
-      <section class="stage" id={s.id} style={`--c:${s.color}`}>
-        <div class="stage-head">
-          <h2><span class="num">{k + 1}</span>{s.name}</h2>
-          <p>{s.line}</p>
-          <p class="finish">You finish with: {s.finish.charAt(0).toLowerCase() + s.finish.slice(1)}</p>
-        </div>
-        <ul>
-          {s.items.map((i) => (
-            <li>{live.has(i.slug) ? <a href={`/guides/${i.slug}/`}>{i.title}</a> : <span class="soon">{i.title}</span>}</li>
+<Base
+  title="spectr | Production AI Workflows, MCP Servers & SaaS Engineering"
+  description="Senior engineering studio shipping custom MCP servers, reliable AI workflows, prototype-to-production rescues, and scalable SaaS MVPs."
+>
+  <!-- 1. HERO (SOFT SUNLIT PRISM FRAME + COLOURFUL CURVED-ARC CAROUSEL) -->
+  <section class="hero-wrap">
+    <div class="hero-frame">
+      <div class="hero-inner">
+        <h1 class="hero-title" data-masked-heading>
+          {heroHeadlineWords.map((word, idx) => (
+            <>
+              <span class="mask-word">
+                <span class="mask-word__inner">{word}</span>
+              </span>
+              {idx < heroHeadlineWords.length - 1 ? ' ' : ''}
+            </>
           ))}
-        </ul>
-      </section>
-    ))}
-    {extra.length > 0 && (
-      <section class="stage" id="more" style="--c:#14171f">
-        <div class="stage-head"><h2>More guides</h2></div>
-        <ul>{extra.map((g) => <li><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>)}</ul>
-      </section>
-    )}
+        </h1>
+
+        <p class="hero-lede">
+          Custom MCP servers, production AI workflows, and scalable SaaS backends built to ship.
+        </p>
+
+        <div class="hero-actions">
+          <RollButton href={studioMeta.bookingUrl} variant="primary" external>Book a 20-min call</RollButton>
+          <RollButton href="#work" variant="ghost">See what we’ve built</RollButton>
+        </div>
+      </div>
+
+      <!-- Curved-Arc Continuous Showcase Carousel -->
+      <div class="arc-stage" data-arc-carousel aria-label="Featured systems and products">
+        {heroShowcase.map((item) => (
+          <a
+            class={`arc-card tone-${item.tone}`}
+            data-arc-card
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+          >
+            <img class="arc-card__img" src={item.image} alt={`${item.label}: ${item.subtitle}`} loading="eager" />
+            <div class="arc-card__scrim" aria-hidden="true"></div>
+            <div class="arc-card__meta">
+              <div>
+                <div class="arc-card__title">{item.label}</div>
+                <div class="arc-card__sub">{item.subtitle}</div>
+              </div>
+              <span class="arc-card__tag">{item.tag}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
   </section>
 
-  <section id="tools" class="tools">
-    <h2>The tools we make</h2>
-    <p class="lede">The guides work without them. They save time once you know what you're doing.</p>
-    <div class="tool-row">
-      {tools.map((t) => (
-        <a class="tool" href={toolLink(t.url, 'home')}>
-          <strong>{t.name}</strong>
-          <span>{t.line}</span>
-          <em>Helps with: {t.stage}</em>
-        </a>
-      ))}
+  <!-- 2. QUIET TECHNICAL CREDIBILITY STRIP -->
+  <section class="stack-strip" aria-label="Core engineering stack">
+    <div class="container">
+      <div class="stack-strip__list mono">
+        {stackItems.map((tech) => <span>{tech}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SCROLL-ILLUMINATED EDITORIAL MANIFESTO -->
+  <section class="manifesto-sec">
+    <div class="container">
+      <p class="manifesto-quote" data-scroll-quote>
+        {manifestoWords.map((word) => <span class="quote-word">{word}</span>)}
+      </p>
+      <div class="manifesto-credit">SPECTR STUDIO</div>
+    </div>
+  </section>
+
+  <!-- 4. SERVICES: ASYMMETRIC STICKY VISUAL + CLEAN WHITE BENTO -->
+  <section class="services-sec" id="services">
+    <div class="container">
+      <header class="sec-header" data-reveal>
+        <h2 class="sec-title">Everything your product needs to ship</h2>
+        <p class="sec-sub">Fixed-scope engineering sprints. Clear deliverables, flat pricing.</p>
+      </header>
+
+      <div class="services-split" data-services-showcase>
+        <div class="services-visual-col" data-reveal>
+          <div class="services-stage">
+            {services.map((srv, idx) => (
+              <img
+                class="services-stage__img"
+                data-service-visual={srv.id}
+                data-active={idx === 0 ? 'true' : 'false'}
+                src={srv.image}
+                alt={srv.imageCaption}
+                loading="lazy"
+              />
+            ))}
+          </div>
+        </div>
+
+        <div class="services-list">
+          {services.map((srv, idx) => (
+            <div
+              class={`srv-card tone-${srv.tone}`}
+              role="button"
+              tabindex="0"
+              data-service-card={srv.id}
+              data-caption={srv.imageCaption}
+              data-active={idx === 0 ? 'true' : 'false'}
+              aria-expanded={idx === 0 ? 'true' : 'false'}
+              data-reveal
+            >
+              <div class="srv-card__top">
+                <span class="srv-pill">{srv.timeline}</span>
+                <span class="srv-price">{srv.price}</span>
+              </div>
+
+              <h3 class="srv-title">
+                <span class="srv-icon" aria-hidden="true">
+                  {srv.icon === 'mcp' && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
+                    </svg>
+                  )}
+                  {srv.icon === 'rescue' && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  )}
+                  {srv.icon === 'mvp' && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                      <polyline points="2 17 12 22 22 17" />
+                      <polyline points="2 12 12 17 22 12" />
+                    </svg>
+                  )}
+                  {srv.icon === 'architect' && (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                  )}
+                </span>
+                <span>{srv.title}</span>
+              </h3>
+
+              <p class="srv-summary">{srv.summary}</p>
+              <span class="srv-tags">{srv.tags}</span>
+
+              <div class="srv-details">
+                <div class="srv-details__inner">
+                  <ul>
+                    {srv.deliverables.map((d) => <li>{d}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FEATURED PRODUCTS & PUBLIC PROOF (SYSTRA PASTEL-FRAMED CARDS + CIRCLE ARROW) -->
+  <section class="work-sec" id="work">
+    <div class="container">
+      <div class="work-header" data-reveal>
+        <h2 class="sec-title">What we built &amp; run</h2>
+        <RollButton href="/blog/" variant="secondary">Read founder blog</RollButton>
+      </div>
+
+      <div class="work-grid">
+        {featuredWork.map((item) => (
+          <a
+            class={`work-card tone-${item.tone}`}
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+            data-reveal
+          >
+            <div class="work-card__frame">
+              <div class="work-card__media">
+                <img src={item.image} alt={item.title} loading="lazy" />
+              </div>
+            </div>
+
+            <div class="work-card__footer">
+              <div class="work-card__body">
+                <div class="work-card__eyebrow">
+                  <span class="work-pill">{item.eyebrow}</span>
+                  <span class="work-domain mono">{item.domain}</span>
+                </div>
+                <h3 class="work-card__title">{item.title}</h3>
+                <p class="work-card__desc">{item.description}</p>
+              </div>
+              <span class="work-arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      {latestGuide && (
+        <div class="guides-banner" data-reveal>
+          <div>
+            <div class="guides-banner__eyebrow">Latest on the spectr blog</div>
+            <h3 class="guides-banner__title">{latestGuide.data.title}</h3>
+          </div>
+          <RollButton href={`/blog/${latestGuide.id}/`} variant="primary">Read article</RollButton>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 6. WHY FOUNDERS ENJOY WORKING WITH US (EXACT SYSTRA CLEAN EDITORIAL ROW) -->
+  <section class="pillars-sec">
+    <div class="container">
+      <header class="sec-header" data-reveal>
+        <h2 class="sec-title">Why founders enjoy working with us</h2>
+      </header>
+
+      <div class="pillars-grid">
+        {pillars.map((p) => (
+          <div class="pillar-card" data-reveal>
+            <span class="pillar-icon" aria-hidden="true">
+              {p.icon === 'craft' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 3 7.5 12 12l9-4.5L12 3Z" />
+                  <path d="m3 12 9 4.5 9-4.5" />
+                  <path d="m3 16.5 9 4.5 9-4.5" />
+                </svg>
+              )}
+              {p.icon === 'async' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="3" />
+                  <path d="M9 9h6M9 13h4M9 17h2" />
+                </svg>
+              )}
+              {p.icon === 'speed' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              )}
+              {p.icon === 'direct' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+                </svg>
+              )}
+            </span>
+            <div>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. INTERACTIVE TABBED FAQ -->
+  <section class="faq-sec" id="faq">
+    <div class="container">
+      <div class="faq-layout" data-faq-root>
+        <div class="faq-intro" data-reveal>
+          <h2 class="sec-title">Frequently asked questions</h2>
+          <p>If your question isn’t here, just write to us.</p>
+          <RollButton href="#contact" variant="primary">Ask a question</RollButton>
+        </div>
+
+        <div data-reveal>
+          <div class="faq-tabs" role="tablist" aria-label="FAQ categories" data-faq-tabs>
+            <span class="faq-tabs__indicator" data-tab-indicator aria-hidden="true"></span>
+            {faqGroups.map((group, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class="faq-tab"
+                data-faq-tab={group.id}
+                data-active={idx === 0 ? 'true' : 'false'}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+              >
+                {group.label}
+              </button>
+            ))}
+          </div>
+
+          {faqGroups.map((group, gIdx) => (
+            <div
+              class="faq-panel"
+              role="tabpanel"
+              data-faq-panel={group.id}
+              hidden={gIdx !== 0}
+            >
+              {group.items.map((item, iIdx) => (
+                <div
+                  class="faq-item"
+                  data-accordion-item
+                  data-open={gIdx === 0 && iIdx === 0 ? 'true' : 'false'}
+                >
+                  <button
+                    type="button"
+                    class="faq-trigger"
+                    data-accordion-trigger
+                    aria-expanded={gIdx === 0 && iIdx === 0 ? 'true' : 'false'}
+                  >
+                    <span>{item.q}</span>
+                    <span class="faq-plus" aria-hidden="true"></span>
+                  </button>
+                  <div class="faq-body">
+                    <div class="faq-body__inner">
+                      <p>{item.a}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FINAL BOOKING / CONTACT CARD -->
+  <section class="cta-sec" id="contact">
+    <div class="cta-card" data-reveal>
+      <h2 class="sec-title">Need a production AI workflow, MCP server, or MVP?</h2>
+      <p class="sec-sub">
+        Send a short brief or book a 20-minute call. Replies within 24 hours.
+      </p>
+      <div class="cta-card__actions">
+        <RollButton href={studioMeta.bookingUrl} variant="primary" external>Book a 20-min call</RollButton>
+        <RollButton variant="secondary" dataCopy={studioMeta.email}>
+          {studioMeta.email}
+        </RollButton>
+      </div>
     </div>
   </section>
 </Base>

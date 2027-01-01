@@ -1,0 +1,371 @@
+import { animate, inView, scroll, stagger } from 'motion';
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Word-by-word masked hero reveal (exact systrastudios.de entrance feel).
+ */
+export function initMaskedHeadings() {
+  const headings = document.querySelectorAll<HTMLElement>('[data-masked-heading]');
+  headings.forEach((heading) => {
+    const words = heading.querySelectorAll<HTMLElement>('.mask-word__inner');
+    if (!words.length) return;
+    if (reducedMotion()) {
+      words.forEach((w) => {
+        w.style.transform = 'none';
+        w.style.opacity = '1';
+      });
+      return;
+    }
+    animate(
+      words,
+      { transform: ['translateY(108%)', 'translateY(0%)'], opacity: [0, 1] },
+      {
+        duration: 0.78,
+        delay: stagger(0.048, { startDelay: 0.08 }),
+        ease: [0.22, 1, 0.36, 1],
+      },
+    );
+  });
+}
+
+/**
+ * Curved-arc continuous hero carousel (inspired by systrastudios.de's arched project fan).
+ * Pure GPU transform loop with smooth hover deceleration & card lift.
+ */
+export function initArcCarousel() {
+  const stage = document.querySelector<HTMLElement>('[data-arc-carousel]');
+  if (!stage) return;
+
+  const cards = Array.from(stage.querySelectorAll<HTMLElement>('[data-arc-card]'));
+  if (!cards.length) return;
+
+  const GAP = 24;
+  let cardWidth = 340;
+  let spacing = cardWidth + GAP;
+  let totalWidth = spacing * cards.length;
+  let offset = 0;
+  let targetSpeed = reducedMotion() ? 0 : 0.42;
+  let currentSpeed = targetSpeed;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartOffset = 0;
+  let hoveredIndex = -1;
+  let rafId = 0;
+
+  const measure = () => {
+    const vw = stage.clientWidth || window.innerWidth;
+    cardWidth = vw < 640 ? Math.min(280, vw - 56) : vw < 1024 ? 320 : 370;
+    spacing = cardWidth + GAP;
+    totalWidth = spacing * cards.length;
+    cards.forEach((card) => {
+      card.style.width = `${cardWidth}px`;
+    });
+  };
+
+  const layout = () => {
+    const stageW = stage.clientWidth || 1200;
+    const halfStage = stageW / 2;
+    const halfTotal = totalWidth / 2;
+    const arcStrength = stageW < 640 ? 28 : 88;
+    const maxRotate = stageW < 640 ? 5 : 11;
+
+    cards.forEach((card, i) => {
+      let x = (i * spacing - offset) % totalWidth;
+      if (x < -halfTotal) x += totalWidth;
+      if (x > halfTotal) x -= totalWidth;
+
+      const norm = x / Math.max(halfStage, 420);
+      const arcY = norm * norm * arcStrength;
+      const rot = norm * maxRotate;
+      const isHovered = i === hoveredIndex;
+      const liftY = isHovered ? -14 : 0;
+      const scale = isHovered ? 1.03 : 1;
+
+      card.style.transform = `translate3d(${x - cardWidth / 2}px, ${arcY + liftY}px, 0) rotate(${rot}deg) scale(${scale})`;
+      card.style.zIndex = String(isHovered ? 30 : 20 - Math.min(15, Math.round(Math.abs(norm) * 8)));
+    });
+  };
+
+  const tick = () => {
+    if (!isDragging) {
+      currentSpeed += (targetSpeed - currentSpeed) * 0.06;
+      offset = (offset + currentSpeed + totalWidth) % totalWidth;
+    }
+    layout();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  cards.forEach((card, idx) => {
+    card.addEventListener('pointerenter', () => {
+      hoveredIndex = idx;
+      targetSpeed = 0;
+    });
+    card.addEventListener('pointerleave', () => {
+      hoveredIndex = -1;
+      targetSpeed = reducedMotion() ? 0 : 0.42;
+    });
+  });
+
+  stage.addEventListener('pointerdown', (e) => {
+    if ((e.target as HTMLElement).closest('a')) return;
+    isDragging = true;
+    dragStartX = e.clientX;
+    dragStartOffset = offset;
+    stage.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    offset = (dragStartOffset - dx + totalWidth * 4) % totalWidth;
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    stage.style.cursor = 'grab';
+  });
+
+  window.addEventListener('resize', () => {
+    measure();
+    layout();
+  });
+
+  measure();
+  layout();
+
+  if (!reducedMotion()) {
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Pause RAF cleanly if tab is hidden
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else if (!document.hidden && !rafId && !reducedMotion()) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+}
+
+/**
+ * Scroll-illuminated editorial manifesto quote:
+ * words progressively brighten from soft gray to deep #171717 as you scroll.
+ */
+export function initScrollQuote() {
+  const container = document.querySelector<HTMLElement>('[data-scroll-quote]');
+  if (!container) return;
+
+  const words = Array.from(container.querySelectorAll<HTMLElement>('.quote-word'));
+  if (!words.length) return;
+
+  if (reducedMotion()) {
+    words.forEach((w) => {
+      w.style.opacity = '1';
+    });
+    return;
+  }
+
+  scroll(
+    (progress: number) => {
+      const total = words.length;
+      words.forEach((word, i) => {
+        const start = (i / total) * 0.72;
+        const end = start + 0.22;
+        const t = Math.max(0, Math.min(1, (progress - start) / (end - start)));
+        word.style.opacity = String(0.24 + t * 0.76);
+      });
+    },
+    {
+      target: container,
+      offset: ['start 0.85', 'end 0.42'],
+    },
+  );
+}
+
+/**
+ * Asymmetric Services Bento:
+ * Hovering or clicking any service card crossfades the sticky full-bleed studio visual on the left
+ * and expands the card's deliverables cleanly.
+ */
+export function initServicesShowcase() {
+  const root = document.querySelector<HTMLElement>('[data-services-showcase]');
+  if (!root) return;
+
+  const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-service-card]'));
+  const visuals = Array.from(root.querySelectorAll<HTMLElement>('[data-service-visual]'));
+  const captionEl = root.querySelector<HTMLElement>('[data-service-caption]');
+
+  const activate = (id: string) => {
+    cards.forEach((c) => {
+      const active = c.dataset.serviceCard === id;
+      c.dataset.active = String(active);
+      c.setAttribute('aria-expanded', String(active));
+    });
+    visuals.forEach((v) => {
+      const active = v.dataset.serviceVisual === id;
+      v.dataset.active = String(active);
+    });
+    const matched = cards.find((c) => c.dataset.serviceCard === id);
+    if (captionEl && matched?.dataset.caption) {
+      captionEl.textContent = matched.dataset.caption;
+    }
+  };
+
+  cards.forEach((card) => {
+    const id = card.dataset.serviceCard;
+    if (!id) return;
+    card.addEventListener('pointerenter', () => activate(id));
+    card.addEventListener('click', () => activate(id));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate(id);
+      }
+    });
+  });
+}
+
+/**
+ * Tabbed FAQ with animated sliding pill indicator + smooth accordions.
+ */
+export function initFaqTabs() {
+  const root = document.querySelector<HTMLElement>('[data-faq-root]');
+  if (!root) return;
+
+  const tabBar = root.querySelector<HTMLElement>('[data-faq-tabs]');
+  const indicator = root.querySelector<HTMLElement>('[data-tab-indicator]');
+  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-faq-tab]'));
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-faq-panel]'));
+
+  const moveIndicator = (activeTab: HTMLElement) => {
+    if (!indicator || !tabBar) return;
+    const barRect = tabBar.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    indicator.style.width = `${tabRect.width}px`;
+    indicator.style.transform = `translateX(${tabRect.left - barRect.left}px)`;
+  };
+
+  const selectTab = (id: string) => {
+    let activeBtn: HTMLElement | null = null;
+    tabs.forEach((tab) => {
+      const active = tab.dataset.faqTab === id;
+      tab.dataset.active = String(active);
+      tab.setAttribute('aria-selected', String(active));
+      if (active) activeBtn = tab;
+    });
+    panels.forEach((panel) => {
+      const active = panel.dataset.faqPanel === id;
+      panel.hidden = !active;
+      if (active && !reducedMotion()) {
+        animate(panel, { opacity: [0, 1], transform: ['translateY(8px)', 'translateY(0px)'] }, { duration: 0.32, ease: [0.22, 1, 0.36, 1] });
+      }
+    });
+    if (activeBtn) moveIndicator(activeBtn);
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.faqTab) selectTab(tab.dataset.faqTab);
+    });
+  });
+
+  // Accordion triggers
+  const triggers = root.querySelectorAll<HTMLButtonElement>('[data-accordion-trigger]');
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest<HTMLElement>('[data-accordion-item]');
+      if (!item) return;
+      const isOpen = item.dataset.open === 'true';
+      // Close siblings in same panel for clean single-open rhythm
+      const panel = item.closest('[data-faq-panel]');
+      panel?.querySelectorAll<HTMLElement>('[data-accordion-item]').forEach((sib) => {
+        sib.dataset.open = 'false';
+        sib.querySelector('[data-accordion-trigger]')?.setAttribute('aria-expanded', 'false');
+      });
+      item.dataset.open = String(!isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+    });
+  });
+
+  const initial = tabs.find((t) => t.dataset.active === 'true') || tabs[0];
+  if (initial) {
+    requestAnimationFrame(() => moveIndicator(initial));
+    window.addEventListener('resize', () => {
+      const current = tabs.find((t) => t.dataset.active === 'true');
+      if (current) moveIndicator(current);
+    });
+  }
+}
+
+/**
+ * Subtle viewport reveal for sections and work cards.
+ */
+export function initScrollReveals() {
+  const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  if (!els.length) return;
+  if (reducedMotion()) {
+    els.forEach((el) => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+    return;
+  }
+
+  els.forEach((el) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(22px)';
+    inView(
+      el,
+      () => {
+        animate(
+          el,
+          { opacity: [0, 1], transform: ['translateY(22px)', 'translateY(0px)'] },
+          { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+        );
+      },
+      { amount: 0.14 },
+    );
+  });
+}
+
+/**
+ * Copy-to-clipboard button helper (for hello@spectr.work).
+ */
+export function initCopyButtons() {
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const val = btn.dataset.copy;
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        const labels = btn.querySelectorAll<HTMLElement>('.roll-btn__label');
+        const original = labels[0]?.textContent ?? val;
+        labels.forEach((l) => {
+          l.textContent = 'Copied email';
+        });
+        setTimeout(() => {
+          labels.forEach((l) => {
+            l.textContent = original;
+          });
+        }, 1800);
+      } catch {
+        window.location.href = `mailto:${val}`;
+      }
+    });
+  });
+}
+
+export function initStudioMotion() {
+  initMaskedHeadings();
+  initArcCarousel();
+  initScrollQuote();
+  initServicesShowcase();
+  initFaqTabs();
+  initScrollReveals();
+  initCopyButtons();
+}

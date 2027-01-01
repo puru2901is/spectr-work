@@ -1,6 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import RollButton from '../components/RollButton.astro';
 ---
+
 <Base title="Page not found | spectr" description="This page does not exist.">
-  <article class="guide"><header><h1>This page doesn't exist</h1><p class="lede">It may be a guide we haven't written yet. <a href="/#guide">See the full guide</a>.</p></header></article>
+  <section class="page-shell">
+    <div class="container">
+      <header class="page-header">
+        <span class="eyebrow-pill" style="background: var(--surface);">404</span>
+        <h1>This page doesn’t exist.</h1>
+        <p class="lede">
+          The route you’re looking for may have moved, or it’s a guide we haven’t published yet.
+        </p>
+        <div style="margin-top: 28px; display: flex; gap: 12px;">
+          <RollButton href="/" variant="primary">Back to home</RollButton>
+          <RollButton href="/blog/" variant="secondary">Browse blog</RollButton>
+        </div>
+      </header>
+    </div>
+  </section>
 </Base>

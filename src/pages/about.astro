@@ -1,19 +1,65 @@
 ---
 import Base from '../layouts/Base.astro';
+import RollButton from '../components/RollButton.astro';
+import { studioMeta } from '../data/studio';
 ---
-<Base title="About spectr" description="Who writes spectr and how the guides are made.">
-  <article class="guide" style="--c:#2f5fd0">
-    <header><h1>About spectr</h1></header>
-    <div class="cols"><div class="prose">
-      <p>spectr is a free guide for founders who are doing most of the work themselves. It covers the whole job: finding a problem, building, pricing, launching, getting customers and keeping the company running.</p>
-      <h2>Who writes it</h2>
-      <p>We make two products, <a href="https://www.upcite.co/?utm_source=spectr&utm_medium=about">UpCite</a> and <a href="https://runbyte.tech/?utm_source=spectr&utm_medium=about">RunByte</a>. We write about the same problems we run into while building and selling them.</p>
-      <h2>How we write</h2>
-      <ul>
-        <li>When we've tried something, we give the numbers, including the bad ones.</li>
-        <li>When we haven't, we link to the people who have.</li>
-        <li>When a guide mentions our own product, we tell you it's ours and explain how to do the job without it.</li>
-      </ul>
-    </div></div>
+
+<Base
+  title="About | spectr"
+  description="Spectr is a senior engineering studio building production AI workflows, MCP servers, and scalable SaaS products."
+>
+  <article class="guide-article">
+    <div class="container">
+      <header class="guide-header">
+        <h1>Senior systems engineering for founders shipping AI products.</h1>
+        <p class="lede">
+          We build and operate our own AI SaaS products, and partner with a small number of
+          founders each month to ship production AI workflows, custom MCP servers, and scalable
+          backends.
+        </p>
+      </header>
+
+      <div class="guide-cols guide-cols--single">
+        <div class="prose">
+          <h2>Why we built spectr</h2>
+          <p>
+            Getting an AI prototype working locally takes an afternoon. Making it hold up under real
+            users, with proper auth, database migrations, idempotent queues, observability, and
+            predictable LLM costs, takes senior distributed-systems engineering.
+          </p>
+          <p>
+            Spectr brings 10+ years of backend, cloud, and AI engineering to fixed-scope sprints so
+            founders can ship production infrastructure in weeks instead of spending months hiring
+            or fighting fragile no-code pipelines.
+          </p>
+
+          <h2>Products we build &amp; run</h2>
+          <ul>
+            <li>
+              <a href={studioMeta.links.upcite} target="_blank" rel="noopener noreferrer">UpCite</a>:
+              AI SEO and Answer Engine Optimization platform with metered AI pipelines, background
+              workers, and automated publishing.
+            </li>
+            <li>
+              <a href={studioMeta.links.runbyte} target="_blank" rel="noopener noreferrer">RunByte</a>:
+              AI high-intent lead discovery and contextual reply engine for Reddit.
+            </li>
+          </ul>
+
+          <h2>How we work</h2>
+          <ul>
+            <li>Fixed scope and flat pricing agreed upfront, with no open-ended hourly padding.</li>
+            <li>Async-first delivery via GitHub PRs, Loom walkthroughs, and concise written specs.</li>
+            <li>100% repository, cloud infrastructure, and IP ownership from day one.</li>
+            <li>Strictly capped at 1–2 active builds per month to keep quality uncompromising.</li>
+          </ul>
+
+          <div style="margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <RollButton href={studioMeta.bookingUrl} variant="primary" external>Book a 20-min call</RollButton>
+            <RollButton href="/#services" variant="secondary">Explore sprints</RollButton>
+          </div>
+        </div>
+      </div>
+    </div>
   </article>
 </Base>
