@@ -1,0 +1,111 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { stages } from '../../data/map';
+
+export async function getStaticPaths() {
+  const all = await getCollection('guides');
+  return all.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, live: all.map((g) => g.id) },
+  }));
+}
+
+const { entry, live } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const k = stages.findIndex((s) => s.items.some((i) => i.slug === entry.id));
+const stage = k >= 0 ? stages[k] : null;
+const toc = headings.filter((h) => h.depth === 2);
+const learn = stage?.items.find((i) => i.slug === entry.id)?.learn ?? [];
+const more = stage ? stage.items.filter((i) => i.slug !== entry.id && live.includes(i.slug)) : [];
+const words = (entry.body ?? '').split(/\s+/).length;
+const day = d.date.toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString().slice(0, 10),
+  author: { '@type': 'Organization', name: d.author ?? 'spectr' },
+};
+---
+
+<Base title={`${d.title} | spectr`} description={d.description ?? d.title} type="article" image={d.image}>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(ld).replace(/</g, '\\u003c')}
+  />
+
+  <article class="guide-article">
+    <div class="container">
+      <header class="guide-header">
+        <a class="guide-eyebrow" href="/blog/">← Back to Blog</a>
+        <h1>{d.title}</h1>
+        {d.description && <p class="lede">{d.description}</p>}
+        <p class="guide-meta">
+          {stage ? `${stage.name} · ` : ''}{day} · {Math.max(1, Math.round(words / 220))} min read
+        </p>
+      </header>
+
+      <div class:list={['guide-cols', { 'guide-cols--single': toc.length <= 2 }]}>
+        {toc.length > 2 && (
+          <nav class="guide-toc" aria-label="On this page">
+            <div class="guide-toc__label">On this page</div>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
+        <div class="prose">
+          {d.image && (
+            <figure>
+              <img src={d.image} alt={d.imageAlt ?? ''} />
+              {d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}
+            </figure>
+          )}
+          <Content />
+
+          {learn.length > 0 && (
+            <section class="guide-aside">
+              <h2>Keep learning</h2>
+              <ul>
+                {learn.map((l) => (
+                  <li>
+                    <a href={l.url} target="_blank" rel="noopener noreferrer">
+                      {l.name} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {more.length > 0 && (
+            <aside class="guide-aside">
+              <h2>More from the blog</h2>
+              <ul>
+                {more.map((i) => (
+                  <li>
+                    <a href={`/blog/${i.slug}/`}>{i.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

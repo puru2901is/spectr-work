@@ -1,54 +1,28 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import { stages } from '../../data/map';
+import { getCollection } from 'astro:content';
+
 export async function getStaticPaths() {
   const all = await getCollection('guides');
-  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, live: all.map((g) => g.id) } }));
+  return all.map((entry) => ({
+    params: { slug: entry.id },
+    props: { slug: entry.id },
+  }));
 }
-const { entry, live } = Astro.props;
-const { Content, headings } = await render(entry);
-const d = entry.data;
-const k = stages.findIndex((s) => s.items.some((i) => i.slug === entry.id));
-const stage = k >= 0 ? stages[k] : null;
-const toc = headings.filter((h) => h.depth === 2);
-const learn = stage?.items.find((i) => i.slug === entry.id)?.learn ?? [];
-const more = stage ? stage.items.filter((i) => i.slug !== entry.id) : [];
-const words = (entry.body ?? '').split(/\s+/).length;
-const day = d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, datePublished: d.date.toISOString().slice(0, 10), author: { '@type': 'Organization', name: d.author ?? 'spectr' } };
+
+const { slug } = Astro.props;
+const target = `/blog/${slug}/`;
+const canonical = new URL(target, Astro.site);
 ---
-<Base title={`${d.title} | spectr`} description={d.description} type="article">
-  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
-  <article class="guide" style={`--c:${stage?.color ?? '#2f5fd0'}`}>
-    <header>
-      {stage && <p class="where"><a href={`/#${stage.id}`}>Stage {k + 1}: {stage.name}</a></p>}
-      <h1>{d.title}</h1>
-      {d.description && <p class="lede">{d.description}</p>}
-      <p class="meta">{day}, {Math.max(1, Math.round(words / 220))} minute read</p>
-    </header>
-    <div class="cols">
-      {toc.length > 2 && (
-        <nav class="toc" aria-label="On this page">
-          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-        </nav>
-      )}
-      <div class="prose">
-        {d.image && <figure><img src={d.image} alt={d.imageAlt ?? ''} />{d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}</figure>}
-        <Content />
-        {learn.length > 0 && (
-          <section class="learn">
-            <h2>Keep learning</h2>
-            <ul>{learn.map((l) => <li><a href={l.url}>{l.name}</a></li>)}</ul>
-          </section>
-        )}
-      </div>
-    </div>
-    {stage && (
-      <aside class="next">
-        <h2>More in this stage</h2>
-        <ul>{more.map((i) => <li>{live.includes(i.slug) ? <a href={`/guides/${i.slug}/`}>{i.title}</a> : <span class="soon">{i.title}</span>}</li>)}</ul>
-      </aside>
-    )}
-  </article>
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <title>Redirecting to {target}</title>
+  </head>
+  <body>
+    <p>Redirecting to <a href={target}>{target}</a>…</p>
+  </body>
+</html>

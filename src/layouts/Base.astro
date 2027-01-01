@@ -1,10 +1,22 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/literata/wght.css';
-import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource-variable/onest';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/site.css';
-const { title, description, type = 'website' } = Astro.props;
+import RollButton from '../components/RollButton.astro';
+import { studioMeta } from '../data/studio';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: string;
+  image?: string;
+}
+
+const { title, description, type = 'website', image = '/images/showcase/aws-vectors.jpg' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const path = Astro.url.pathname;
+const brandLetters = studioMeta.name.split('');
 ---
 <!doctype html>
 <html lang="en">
@@ -20,22 +32,71 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content="spectr" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      <a class="mark" href="/">spectr</a>
-      <nav aria-label="Main">
-        <a href="/#guide">The guide</a>
-        <a href="/blog/">Blog</a>
-        <a href="/#tools">Our tools</a>
-        <a href="/about/">About</a>
-      </nav>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="wordmark" href="/" aria-label="spectr home">
+          <span class="wordmark__chars" aria-hidden="true">
+            {brandLetters.map((char, i) => (
+              <span class="wordmark__char" style={`--i:${i}`}>
+                <span>{char}</span>
+                <span>{char}</span>
+              </span>
+            ))}
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main">
+          <a href="/#services">Services</a>
+          <a href="/#work">Products</a>
+          <a href="/#faq">FAQ</a>
+          <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a>
+          <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+        </nav>
+
+        <div class="site-header__actions">
+          <RollButton href={studioMeta.bookingUrl} variant="primary" external>Book a call</RollButton>
+        </div>
+      </div>
     </header>
-    <main id="main"><slot /></main>
-    <footer class="foot">
-      <p>spectr is written by the makers of <a href="https://www.upcite.co/?utm_source=spectr&utm_medium=footer">UpCite</a> and <a href="https://runbyte.tech/?utm_source=spectr&utm_medium=footer">RunByte</a>. When a guide mentions one of them, it says so.</p>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p style="margin:0;">
+          © {new Date().getFullYear()} spectr studio · Production AI &amp; distributed systems engineering.
+        </p>
+        <div class="site-footer__links">
+          <a href={studioMeta.links.upcite} target="_blank" rel="noopener noreferrer">UpCite</a>
+          <a href={studioMeta.links.runbyte} target="_blank" rel="noopener noreferrer">RunByte</a>
+          <a href={studioMeta.links.youtube} target="_blank" rel="noopener noreferrer">@BlogYourCode</a>
+          <a href={studioMeta.links.medium} target="_blank" rel="noopener noreferrer">Medium</a>
+          <a href="/blog/">Blog</a>
+          <a href={`mailto:${studioMeta.email}`}>{studioMeta.email}</a>
+        </div>
+      </div>
     </footer>
+
+    <script>
+      import { initStudioMotion } from '../scripts/motion';
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initStudioMotion, { once: true });
+      } else {
+        initStudioMotion();
+      }
+    </script>
   </body>
 </html>

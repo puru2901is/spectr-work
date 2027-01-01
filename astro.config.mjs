@@ -5,5 +5,9 @@ export default defineConfig({
   site: 'https://spectr.work',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !page.includes('/guides/'),
+    }),
+  ],
 });

@@ -1,0 +1,41 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  external?: boolean;
+  class?: string;
+  id?: string;
+  type?: 'button' | 'submit';
+  dataCopy?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  external = false,
+  class: className = '',
+  id,
+  type = 'button',
+  dataCopy,
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const linkAttrs = href
+  ? {
+      href,
+      ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+    }
+  : { type };
+---
+
+<Tag
+  id={id}
+  class:list={['roll-btn', `roll-btn--${variant}`, className]}
+  data-copy={dataCopy}
+  {...linkAttrs}
+>
+  <span class="roll-btn__track">
+    <span class="roll-btn__label"><slot /></span>
+    <span class="roll-btn__label roll-btn__label--clone" aria-hidden="true"><slot /></span>
+  </span>
+</Tag>

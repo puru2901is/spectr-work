@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { stages } from '../../data/map';
+
+const posts = (await getCollection('guides')).sort((a, b) => +b.data.date - +a.data.date);
+const stageOf = (id: string) => stages.find((s) => s.items.some((i) => i.slug === id));
+const day = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base
+  title="Blog | spectr"
+  description="Practical engineering, AI architecture, and founder distribution articles from the makers of UpCite and RunByte."
+>
+  <section class="page-shell">
+    <div class="container">
+      <header class="page-header">
+        <h1>Blog</h1>
+        <p class="lede">
+          Practical notes on shipping software, AI workflows, and founder distribution.
+        </p>
+      </header>
+
+      <ul class="blog-list">
+        {posts.map((p) => {
+          const s = stageOf(p.id);
+          return (
+            <li class="blog-card">
+              <a href={`/blog/${p.id}/`} style="display:flex;flex-direction:column;height:100%;">
+                {p.data.image && (
+                  <img class="blog-card__img" src={p.data.image} alt={p.data.imageAlt ?? ''} loading="lazy" />
+                )}
+                <div class="blog-card__body">
+                  <div class="blog-card__meta">
+                    {s ? `${s.name} · ` : ''}
+                    {day(p.data.date)}
+                  </div>
+                  <h2>{p.data.title}</h2>
+                  {p.data.description && <p>{p.data.description}</p>}
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      {posts.length === 0 && <p style="color: var(--ink-soft);">The first article is being written now.</p>}
+    </div>
+  </section>
+</Base>
