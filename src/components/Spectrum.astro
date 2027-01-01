@@ -1,0 +1,12 @@
+---
+import { stages } from '../data/map';
+const { live, only } = Astro.props as { live: Set<string>; only?: string };
+let n = 0;
+---
+<div class="spectrum" aria-hidden="true">
+  {stages.map((s) => (
+    <div class:list={['band', only && only !== s.id && 'off']} style={`--glow:${s.glow}`}>
+      {s.items.map((i) => <i class:list={[live.has(i.slug) && 'lit']} style={`--n:${n++}`} />)}
+    </div>
+  ))}
+</div>

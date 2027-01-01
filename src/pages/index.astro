@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Spectrum from '../components/Spectrum.astro';
+import { stages, tools, toolLink } from '../data/map';
+const all = await getCollection('guides');
+const live = new Set(all.map((g) => g.id));
+// Articles that are not on the map (UpCite can publish any topic) are still listed, newest first.
+const planned = new Set(stages.flatMap((s) => s.items).map((i) => i.slug));
+const extra = all.filter((g) => !planned.has(g.id)).sort((a, b) => +b.data.date - +a.data.date);
+const total = stages.reduce((a, s) => a + s.items.length, 0);
+const written = stages.flatMap((s) => s.items).filter((i) => live.has(i.slug)).length;
+---
+<Base title="spectr: the complete guide for startup founders" description="Free, practical guides for founders, from finding a problem to getting customers and running the company.">
+  <section class="hero">
+    <h1>Everything a founder has to figure out, in order.</h1>
+    <p class="lede">Nine stages, from knowing your customer to running the company. Each guide covers one job and ends with something to do for your own startup.</p>
+    <Spectrum live={live} />
+    <p class="key">Each line is a guide. {written === 0 ? 'The first ones are being written now.' : `${written} of ${total} ${written === 1 ? 'is' : 'are'} written so far.`}</p>
+  </section>
+
+  <section id="guide" class="stages" aria-label="The guide">
+    {stages.map((s, k) => (
+      <section class="stage" id={s.id} style={`--c:${s.color}`}>
+        <div class="stage-head">
+          <h2><span class="num">{k + 1}</span>{s.name}</h2>
+          <p>{s.line}</p>
+          <p class="finish">You finish with: {s.finish.charAt(0).toLowerCase() + s.finish.slice(1)}</p>
+        </div>
+        <ul>
+          {s.items.map((i) => (
+            <li>{live.has(i.slug) ? <a href={`/guides/${i.slug}/`}>{i.title}</a> : <span class="soon">{i.title}</span>}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {extra.length > 0 && (
+      <section class="stage" id="more" style="--c:#14171f">
+        <div class="stage-head"><h2>More guides</h2></div>
+        <ul>{extra.map((g) => <li><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>)}</ul>
+      </section>
+    )}
+  </section>
+
+  <section id="tools" class="tools">
+    <h2>The tools we make</h2>
+    <p class="lede">The guides work without them. They save time once you know what you're doing.</p>
+    <div class="tool-row">
+      {tools.map((t) => (
+        <a class="tool" href={toolLink(t.url, 'home')}>
+          <strong>{t.name}</strong>
+          <span>{t.line}</span>
+          <em>Helps with: {t.stage}</em>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
