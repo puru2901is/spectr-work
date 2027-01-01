@@ -76,12 +76,22 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; text-wrap
 .prose pre { overflow-x: auto; padding: 16px; border-radius: 6px; }
 .next { margin-top: 64px; max-width: 680px; } .next h2 { font-size: 24px; margin-bottom: 10px; }
 
+.blog { padding: clamp(28px, 5vw, 64px) var(--gut) 0; max-width: 1160px; margin: 0 auto; }
+.blog h1 { font-size: clamp(38px, 6vw, 72px); font-weight: 750; font-stretch: 112%; letter-spacing: -0.03em; }
+.posts { list-style: none; margin: clamp(32px, 5vw, 56px) 0 0; padding: 0; }
+.post { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px clamp(24px, 4vw, 52px); align-items: center; padding: 34px 0; border-top: 1px solid var(--line); }
+.post.bare { grid-template-columns: minmax(0, 1fr); }
+.post img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; }
+.post h2 { font-size: clamp(25px, 3vw, 38px); font-weight: 700; letter-spacing: -0.02em; }
+.post h2 a { text-decoration: none; } .post h2 a::after { content: ''; position: absolute; inset: 0; } .post:hover h2 a { text-decoration: underline; }
+.post p { margin: 12px 0 0; } .post .where { margin: 0 0 10px; }
+
 .foot { margin-top: clamp(64px, 9vw, 120px); padding: 28px var(--gut) 44px; border-top: 1px solid var(--line); color: var(--soft); font-size: 16px; }
 .foot p { margin: 0; max-width: 44em; }
 
 @media (max-width: 800px) {
   body { font-size: 17px; }
-  .stage { grid-template-columns: minmax(0, 1fr); }
+  .stage, .post { grid-template-columns: minmax(0, 1fr); }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .toc { border-bottom: 1px solid var(--line); padding-bottom: 16px; } .toc ol { position: static; }
 }
