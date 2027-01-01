@@ -51,7 +51,7 @@ export const stages: Stage[] = [
     line: 'Launch more than once, in places where your customers already are.',
     finish: 'A launch plan with dates',
     items: [
-      { slug: 'launch-plan', title: 'Plan a launch you can run alone', day: 10 },
+      { slug: 'product-launch-strategy', title: 'Plan a launch you can run alone', day: 10 },
       { slug: 'product-hunt-launch', title: 'Launch on Product Hunt, step by step' },
       { slug: 'startup-directories', title: 'Startup directories worth submitting to' },
       { slug: 'build-a-waitlist', title: 'Build a waitlist people remember joining' },

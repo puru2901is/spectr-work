@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { stages } from '../data/map';
+const posts = (await getCollection('guides')).sort((a, b) => +b.data.date - +a.data.date);
+const stageOf = (id) => stages.find((s) => s.items.some((i) => i.slug === id));
+const day = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title="Blog | spectr" description="Every article on spectr, newest first: practical help for founders, from finding a problem to getting customers.">
+  <section class="blog">
+    <h1>Blog</h1>
+    <p class="lede">Every article we've published, newest first. If you're starting from the beginning, <a href="/#guide">follow the guide in order</a>.</p>
+    <ul class="posts">
+      {posts.map((p) => {
+        const s = stageOf(p.id);
+        return (
+          <li class:list={['post', { bare: !p.data.image }]} style={`--c:${s?.color ?? '#565e6c'}`}>
+            {p.data.image && <img src={p.data.image} alt="" loading="lazy" />}
+            <div>
+              {s && <p class="where">{s.name}</p>}
+              <h2><a href={`/guides/${p.id}/`}>{p.data.title}</a></h2>
+              {p.data.description && <p>{p.data.description}</p>}
+              <p class="meta">{day(p.data.date)}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    {posts.length === 0 && <p>The first article is being written now.</p>}
+  </section>
+</Base>
