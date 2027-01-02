@@ -208,7 +208,47 @@ button {
 .site-header__actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.mobile-menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-nav {
+  border-top: 1px solid var(--line);
+  background: #ffffff;
+}
+
+.mobile-nav__inner {
+  display: flex;
+  flex-direction: column;
+  padding-block: 12px 18px;
+}
+
+.mobile-nav a {
+  padding: 11px 4px;
+  font-size: 16px;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.mobile-nav a:last-child {
+  border-bottom: none;
+}
+
+.mobile-nav a:hover,
+.mobile-nav a[aria-current='page'] {
+  color: var(--ink);
 }
 
 /* ==========================================================================
@@ -472,11 +512,35 @@ button {
 }
 
 /* ==========================================================================
-   TECH TRUST STRIP
+   PROOF & TECH TRUST STRIP
    ========================================================================== */
 .stack-strip {
-  padding: clamp(32px, 4vw, 48px) 0 12px 0;
+  padding: clamp(28px, 3.8vw, 44px) 0 12px 0;
   text-align: center;
+}
+
+.proof-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 20px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.proof-bar strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.proof-bar__sep {
+  color: var(--line-strong);
 }
 
 .stack-strip__label {
@@ -491,9 +555,9 @@ button {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px 28px;
-  font-size: 14px;
-  color: var(--ink-soft);
+  gap: 8px 24px;
+  font-size: 13px;
+  color: var(--ink-muted);
 }
 
 /* ==========================================================================
@@ -677,11 +741,12 @@ button {
   border-radius: 999px;
 }
 
-.srv-price {
+.srv-scope {
   font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 .srv-title {
@@ -1215,6 +1280,26 @@ button {
   margin-top: 28px;
 }
 
+.cta-card__email {
+  margin-top: 16px;
+}
+
+.copy-inline-btn {
+  background: none;
+  border: none;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.copy-inline-btn:hover {
+  color: var(--ink);
+  background: rgba(23, 23, 23, 0.05);
+}
+
 .site-footer {
   border-top: 1px solid var(--line);
   padding: 36px 0 48px 0;
@@ -1573,6 +1658,13 @@ button {
   .site-nav {
     display: none;
   }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .proof-bar {
+    border-radius: 18px;
+    padding: 10px 14px;
+  }
   .work-grid,
   .blog-list,
   .pillars-grid {
@@ -1590,6 +1682,19 @@ button {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .arc-stage {
+    height: auto;
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 12px 24px 32px 24px;
+    cursor: default;
+  }
+  .arc-card {
+    position: static;
+    flex: 0 0 340px;
+    transform: none !important;
   }
   .mask-word__inner {
     transform: none !important;

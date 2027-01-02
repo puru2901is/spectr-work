@@ -50,10 +50,15 @@ export function initArcCarousel() {
   let targetSpeed = reducedMotion() ? 0 : 0.42;
   let currentSpeed = targetSpeed;
   let isDragging = false;
+  let dragMoved = false;
   let dragStartX = 0;
   let dragStartOffset = 0;
   let hoveredIndex = -1;
   let rafId = 0;
+
+  if (reducedMotion()) {
+    return;
+  }
 
   const measure = () => {
     const vw = stage.clientWidth || window.innerWidth;
@@ -110,8 +115,9 @@ export function initArcCarousel() {
   });
 
   stage.addEventListener('pointerdown', (e) => {
-    if ((e.target as HTMLElement).closest('a')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
     isDragging = true;
+    dragMoved = false;
     dragStartX = e.clientX;
     dragStartOffset = offset;
     stage.style.cursor = 'grabbing';
@@ -120,6 +126,9 @@ export function initArcCarousel() {
   window.addEventListener('pointermove', (e) => {
     if (!isDragging) return;
     const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 6) {
+      dragMoved = true;
+    }
     offset = (dragStartOffset - dx + totalWidth * 4) % totalWidth;
   });
 
@@ -127,6 +136,19 @@ export function initArcCarousel() {
     if (!isDragging) return;
     isDragging = false;
     stage.style.cursor = 'grab';
+    if (dragMoved) {
+      setTimeout(() => {
+        dragMoved = false;
+      }, 0);
+    }
+  });
+
+  cards.forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (dragMoved) {
+        e.preventDefault();
+      }
+    });
   });
 
   window.addEventListener('resize', () => {
@@ -344,19 +366,54 @@ export function initCopyButtons() {
       try {
         await navigator.clipboard.writeText(val);
         const labels = btn.querySelectorAll<HTMLElement>('.roll-btn__label');
-        const original = labels[0]?.textContent ?? val;
-        labels.forEach((l) => {
-          l.textContent = 'Copied email';
-        });
-        setTimeout(() => {
+        if (labels.length) {
+          const original = labels[0]?.textContent ?? val;
           labels.forEach((l) => {
-            l.textContent = original;
+            l.textContent = 'Copied email';
           });
-        }, 1800);
+          setTimeout(() => {
+            labels.forEach((l) => {
+              l.textContent = original;
+            });
+          }, 1800);
+        } else {
+          const original = btn.textContent ?? val;
+          btn.textContent = `Copied ${val}`;
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1800);
+        }
       } catch {
         window.location.href = `mailto:${val}`;
       }
     });
+  });
+}
+
+/**
+ * Lightweight mobile navigation drawer (< 720px).
+ */
+export function initMobileMenu() {
+  const btn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-btn]');
+  const nav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  if (!btn || !nav) return;
+
+  const setOpen = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    nav.hidden = !open;
+  };
+
+  btn.addEventListener('click', () => {
+    const isOpen = btn.getAttribute('aria-expanded') === 'true';
+    setOpen(!isOpen);
+  });
+
+  nav.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
   });
 }
 
@@ -368,4 +425,5 @@ export function initStudioMotion() {
   initFaqTabs();
   initScrollReveals();
   initCopyButtons();
+  initMobileMenu();
 }

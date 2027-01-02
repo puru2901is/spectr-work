@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import RollButton from '../components/RollButton.astro';
 import {
@@ -11,10 +10,7 @@ import {
   studioMeta,
 } from '../data/studio';
 
-const guides = (await getCollection('guides')).sort((a, b) => +b.data.date - +a.data.date);
-const latestGuide = guides[0];
-
-const heroHeadlineWords = 'Production AI workflows & MVPs that hold up.'.split(' ');
+const heroHeadlineWords = 'We ship AI products that survive real users.'.split(' ');
 const manifestoWords =
   'When the architecture is right, your AI workflow stops breaking under real traffic, your cloud bill makes sense, and your MVP is ready for paying customers.'.split(
     ' ',
@@ -54,7 +50,7 @@ const stackItems = [
         </h1>
 
         <p class="hero-lede">
-          Custom MCP servers, RAG pipelines, and scalable SaaS infrastructure shipped in fixed sprints.
+          Prototype rescues, custom MCP servers, and production AI MVPs. Scoped clearly, built fast, and deployed on your cloud.
         </p>
 
         <div class="hero-actions">
@@ -89,9 +85,16 @@ const stackItems = [
     </div>
   </section>
 
-  <!-- 2. QUIET TECHNICAL CREDIBILITY STRIP -->
-  <section class="stack-strip" aria-label="Core engineering stack">
+  <!-- 2. PROOF & CORE STACK STRIP -->
+  <section class="stack-strip" aria-label="Live traction and core engineering stack">
     <div class="container">
+      <div class="proof-bar">
+        <span class="proof-bar__item"><strong>UpCite</strong> AI SEO &amp; AEO</span>
+        <span class="proof-bar__sep" aria-hidden="true">·</span>
+        <span class="proof-bar__item"><strong>RunByte</strong> 240+ founders (4.8★)</span>
+        <span class="proof-bar__sep" aria-hidden="true">·</span>
+        <span class="proof-bar__item"><strong>10+ yrs</strong> production AI &amp; cloud</span>
+      </div>
       <div class="stack-strip__list mono">
         {stackItems.map((tech) => <span>{tech}</span>)}
       </div>
@@ -118,7 +121,7 @@ const stackItems = [
     <div class="container">
       <header class="sec-header" data-reveal>
         <h2 class="sec-title">Everything your product needs to ship</h2>
-        <p class="sec-sub">Fixed-scope engineering sprints. Clear deliverables, flat pricing.</p>
+        <p class="sec-sub">Scoped clearly after a 20-minute call. Fixed deliverables, zero hourly padding.</p>
       </header>
 
       <div class="services-split" data-services-showcase>
@@ -151,7 +154,7 @@ const stackItems = [
             >
               <div class="srv-card__top">
                 <span class="srv-pill">{srv.timeline}</span>
-                <span class="srv-price">{srv.price}</span>
+                <span class="srv-scope">{srv.scopeLabel}</span>
               </div>
 
               <h3 class="srv-title">
@@ -252,16 +255,6 @@ const stackItems = [
           </a>
         ))}
       </div>
-
-      {latestGuide && (
-        <div class="guides-banner" data-reveal>
-          <div>
-            <div class="guides-banner__eyebrow">Latest on the spectr blog</div>
-            <h3 class="guides-banner__title">{latestGuide.data.title}</h3>
-          </div>
-          <RollButton href={`/blog/${latestGuide.id}/`} variant="primary">Read article</RollButton>
-        </div>
-      )}
     </div>
   </section>
 
@@ -383,9 +376,12 @@ const stackItems = [
       </p>
       <div class="cta-card__actions">
         <RollButton href={studioMeta.bookingUrl} variant="primary" external>Book a 20-min call</RollButton>
-        <RollButton variant="secondary" dataCopy={studioMeta.email}>
-          {studioMeta.email}
-        </RollButton>
+        <RollButton href={studioMeta.briefMailto} variant="secondary">Send a short brief</RollButton>
+      </div>
+      <div class="cta-card__email">
+        <button type="button" class="copy-inline-btn mono" data-copy={studioMeta.email}>
+          Copy {studioMeta.email}
+        </button>
       </div>
     </div>
   </section>
