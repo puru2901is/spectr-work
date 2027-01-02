@@ -14,9 +14,9 @@ import {
 const guides = (await getCollection('guides')).sort((a, b) => +b.data.date - +a.data.date);
 const latestGuide = guides[0];
 
-const heroHeadlineWords = 'AI products deserve engineering that holds up.'.split(' ');
+const heroHeadlineWords = 'Production AI workflows & MVPs that hold up.'.split(' ');
 const manifestoWords =
-  'Suddenly your AI workflow stops breaking under real traffic, your cloud bill makes sense, and your MVP is actually ready for paying customers.'.split(
+  'When the architecture is right, your AI workflow stops breaking under real traffic, your cloud bill makes sense, and your MVP is ready for paying customers.'.split(
     ' ',
   );
 
@@ -54,7 +54,7 @@ const stackItems = [
         </h1>
 
         <p class="hero-lede">
-          Custom MCP servers, production AI workflows, and scalable SaaS backends built to ship.
+          Custom MCP servers, RAG pipelines, and scalable SaaS infrastructure shipped in fixed sprints.
         </p>
 
         <div class="hero-actions">
@@ -102,7 +102,12 @@ const stackItems = [
   <section class="manifesto-sec">
     <div class="container">
       <p class="manifesto-quote" data-scroll-quote>
-        {manifestoWords.map((word) => <span class="quote-word">{word}</span>)}
+        {manifestoWords.map((word, idx) => (
+          <>
+            <span class="quote-word">{word}</span>
+            {idx < manifestoWords.length - 1 ? ' ' : ''}
+          </>
+        ))}
       </p>
       <div class="manifesto-credit">SPECTR STUDIO</div>
     </div>
@@ -180,6 +185,9 @@ const stackItems = [
                   )}
                 </span>
                 <span>{srv.title}</span>
+                <svg class="srv-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
               </h3>
 
               <p class="srv-summary">{srv.summary}</p>

@@ -204,7 +204,7 @@ export const featuredWork: WorkItem[] = [
     domain: 'upcite.co',
     title: 'UpCite: AI SEO & AEO Automation',
     description:
-      'Keyword research, metered AI content pipelines, Postgres background workers, static SSG publishing, and subscription billing.',
+      'Live SEO & AEO platform running metered AI content pipelines, Postgres background workers, static SSG publishing, and subscription billing.',
     tone: 'indigo',
     image: '/images/showcase/upcite-showcase.jpg',
     href: studioMeta.links.upcite,
@@ -216,7 +216,7 @@ export const featuredWork: WorkItem[] = [
     domain: 'runbyte.tech',
     title: 'RunByte: Reddit Intent Engine',
     description:
-      'Continuous contextual Reddit scanning that surfaces high-intent buyer threads and drafts natural brand-voice replies.',
+      'Used by 240+ founders. Continuous contextual Reddit scanning that surfaces high-intent buyer threads and drafts natural brand-voice replies.',
     tone: 'coral',
     image: '/images/showcase/runbyte-showcase.jpg',
     href: studioMeta.links.runbyte,
