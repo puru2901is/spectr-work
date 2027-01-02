@@ -29,7 +29,7 @@ const manifestoWords =
           {heroHeadlineWords.map((word, idx) => (
             <>
               <span class="mask-word">
-                <span class="mask-word__inner">{word}</span>
+                <span class="mask-word__inner" style={`--i:${idx}`}>{word}</span>
               </span>
               {idx < heroHeadlineWords.length - 1 ? ' ' : ''}
             </>

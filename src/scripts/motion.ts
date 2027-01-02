@@ -1,39 +1,12 @@
-import { animate, inView, scroll, stagger } from 'motion';
+import { animate, inView, scroll } from 'motion';
 
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Word-by-word masked hero reveal (exact systrastudios.de entrance feel).
- */
-export function initMaskedHeadings() {
-  const headings = document.querySelectorAll<HTMLElement>('[data-masked-heading]');
-  headings.forEach((heading) => {
-    const words = heading.querySelectorAll<HTMLElement>('.mask-word__inner');
-    if (!words.length) return;
-    if (reducedMotion()) {
-      words.forEach((w) => {
-        w.style.transform = 'none';
-        w.style.opacity = '1';
-      });
-      return;
-    }
-    animate(
-      words,
-      { transform: ['translateY(108%)', 'translateY(0%)'], opacity: [0, 1] },
-      {
-        duration: 0.78,
-        delay: stagger(0.048, { startDelay: 0.08 }),
-        ease: [0.22, 1, 0.36, 1],
-      },
-    );
-  });
-}
-
-/**
  * Curved-arc continuous hero carousel (inspired by systrastudios.de's arched project fan).
- * Pure GPU transform loop with smooth hover deceleration & card lift.
+ * Time-based GPU transform loop with smooth mouse hover pause, directional touch swipe, and inertia.
  */
 export function initArcCarousel() {
   const stage = document.querySelector<HTMLElement>('[data-arc-carousel]');
@@ -42,28 +15,41 @@ export function initArcCarousel() {
   const cards = Array.from(stage.querySelectorAll<HTMLElement>('[data-arc-card]'));
   if (!cards.length) return;
 
-  const GAP = 24;
-  let cardWidth = 340;
-  let spacing = cardWidth + GAP;
-  let totalWidth = spacing * cards.length;
-  let offset = 0;
-  let targetSpeed = reducedMotion() ? 0 : 0.42;
-  let currentSpeed = targetSpeed;
-  let isDragging = false;
-  let dragMoved = false;
-  let dragStartX = 0;
-  let dragStartOffset = 0;
-  let hoveredIndex = -1;
-  let rafId = 0;
-
   if (reducedMotion()) {
     return;
   }
 
+  let gap = 24;
+  let cardWidth = 340;
+  let spacing = cardWidth + gap;
+  let totalWidth = spacing * cards.length;
+  let offset = 0;
+  let baseSpeedPxPerSec = 38;
+  let targetSpeed = baseSpeedPxPerSec;
+  let currentSpeed = baseSpeedPxPerSec;
+  let flickVelocity = 0;
+  let isMouseDragging = false;
+  let touchDirection: 'none' | 'x' | 'y' = 'none';
+  let dragMoved = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartOffset = 0;
+  let lastTouchX = 0;
+  let lastTouchTime = 0;
+  let hoveredIndex = -1;
+  let rafId = 0;
+  let lastFrameTime = 0;
+
   const measure = () => {
     const vw = stage.clientWidth || window.innerWidth;
-    cardWidth = vw < 640 ? Math.min(280, vw - 56) : vw < 1024 ? 320 : 370;
-    spacing = cardWidth + GAP;
+    const isMobile = vw < 640;
+    gap = isMobile ? 16 : 24;
+    cardWidth = isMobile ? Math.min(264, Math.max(220, vw - 72)) : vw < 1024 ? 320 : 370;
+    baseSpeedPxPerSec = isMobile ? 44 : 38;
+    if (hoveredIndex === -1) {
+      targetSpeed = baseSpeedPxPerSec;
+    }
+    spacing = cardWidth + gap;
     totalWidth = spacing * cards.length;
     cards.forEach((card) => {
       card.style.width = `${cardWidth}px`;
@@ -71,18 +57,20 @@ export function initArcCarousel() {
   };
 
   const layout = () => {
-    const stageW = stage.clientWidth || 1200;
+    const stageW = stage.clientWidth || window.innerWidth || 1200;
+    const isMobile = stageW < 640;
     const halfStage = stageW / 2;
     const halfTotal = totalWidth / 2;
-    const arcStrength = stageW < 640 ? 28 : 88;
-    const maxRotate = stageW < 640 ? 5 : 11;
+    const arcBasis = isMobile ? Math.max(halfStage, 195) : Math.max(halfStage, 420);
+    const arcStrength = isMobile ? 44 : 88;
+    const maxRotate = isMobile ? 8.5 : 11;
 
     cards.forEach((card, i) => {
       let x = (i * spacing - offset) % totalWidth;
       if (x < -halfTotal) x += totalWidth;
       if (x > halfTotal) x -= totalWidth;
 
-      const norm = x / Math.max(halfStage, 420);
+      const norm = x / arcBasis;
       const arcY = norm * norm * arcStrength;
       const rot = norm * maxRotate;
       const isHovered = i === hoveredIndex;
@@ -94,10 +82,19 @@ export function initArcCarousel() {
     });
   };
 
-  const tick = () => {
-    if (!isDragging) {
-      currentSpeed += (targetSpeed - currentSpeed) * 0.06;
-      offset = (offset + currentSpeed + totalWidth) % totalWidth;
+  const tick = (now: number) => {
+    const dt = lastFrameTime ? Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000)) : 1 / 60;
+    lastFrameTime = now;
+
+    if (!isMouseDragging && touchDirection !== 'x') {
+      if (Math.abs(flickVelocity) > 4) {
+        offset = (offset + flickVelocity * dt + totalWidth * 4) % totalWidth;
+        flickVelocity *= Math.pow(0.08, dt);
+      } else {
+        flickVelocity = 0;
+        currentSpeed += (targetSpeed - currentSpeed) * Math.min(1, dt * 4.5);
+        offset = (offset + currentSpeed * dt + totalWidth * 4) % totalWidth;
+      }
     }
     layout();
     rafId = requestAnimationFrame(tick);
@@ -113,13 +110,13 @@ export function initArcCarousel() {
     card.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
       hoveredIndex = -1;
-      targetSpeed = reducedMotion() ? 0 : 0.42;
+      targetSpeed = baseSpeedPxPerSec;
     });
   });
 
-  const endDrag = () => {
-    if (!isDragging) return;
-    isDragging = false;
+  const endMouseDrag = () => {
+    if (!isMouseDragging) return;
+    isMouseDragging = false;
     stage.style.cursor = 'grab';
     if (dragMoved) {
       setTimeout(() => {
@@ -130,17 +127,19 @@ export function initArcCarousel() {
 
   stage.addEventListener('dragstart', (e) => e.preventDefault());
 
+  // Desktop mouse drag
   stage.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    isDragging = true;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    isMouseDragging = true;
     dragMoved = false;
+    flickVelocity = 0;
     dragStartX = e.clientX;
     dragStartOffset = offset;
     stage.style.cursor = 'grabbing';
   });
 
   window.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
+    if (!isMouseDragging || e.pointerType !== 'mouse') return;
     const dx = e.clientX - dragStartX;
     if (Math.abs(dx) > 6) {
       dragMoved = true;
@@ -148,8 +147,69 @@ export function initArcCarousel() {
     offset = (dragStartOffset - dx + totalWidth * 4) % totalWidth;
   });
 
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endMouseDrag);
+  window.addEventListener('pointercancel', endMouseDrag);
+
+  // Mobile touch swipe with directional lock (keeps vertical scroll native, horizontal swipe smooth)
+  stage.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      touchDirection = 'none';
+      dragMoved = false;
+      flickVelocity = 0;
+      dragStartX = t.clientX;
+      dragStartY = t.clientY;
+      dragStartOffset = offset;
+      lastTouchX = t.clientX;
+      lastTouchTime = performance.now();
+    },
+    { passive: true },
+  );
+
+  stage.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - dragStartX;
+      const dy = t.clientY - dragStartY;
+
+      if (touchDirection === 'none') {
+        if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
+          touchDirection = 'x';
+          dragMoved = true;
+        } else if (Math.abs(dy) > 6) {
+          touchDirection = 'y';
+        }
+      }
+
+      if (touchDirection === 'x') {
+        e.preventDefault();
+        const now = performance.now();
+        const elapsed = Math.max(8, now - lastTouchTime);
+        flickVelocity = ((lastTouchX - t.clientX) / elapsed) * 1000;
+        lastTouchX = t.clientX;
+        lastTouchTime = now;
+        offset = (dragStartOffset - dx + totalWidth * 4) % totalWidth;
+      }
+    },
+    { passive: false },
+  );
+
+  const endTouch = () => {
+    if (touchDirection === 'x') {
+      flickVelocity = Math.max(-900, Math.min(900, flickVelocity));
+      setTimeout(() => {
+        dragMoved = false;
+      }, 0);
+    }
+    touchDirection = 'none';
+  };
+
+  stage.addEventListener('touchend', endTouch, { passive: true });
+  stage.addEventListener('touchcancel', endTouch, { passive: true });
 
   cards.forEach((card) => {
     card.addEventListener('click', (e) => {
@@ -159,24 +219,30 @@ export function initArcCarousel() {
     });
   });
 
-  window.addEventListener('resize', () => {
+  const handleResize = () => {
     measure();
     layout();
-  });
+  };
+
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(stage);
+  }
 
   measure();
   layout();
 
-  if (!reducedMotion()) {
-    rafId = requestAnimationFrame(tick);
-  }
+  rafId = requestAnimationFrame(tick);
 
   // Pause RAF cleanly if tab is hidden
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && rafId) {
       cancelAnimationFrame(rafId);
       rafId = 0;
-    } else if (!document.hidden && !rafId && !reducedMotion()) {
+      lastFrameTime = 0;
+    } else if (!document.hidden && !rafId) {
+      lastFrameTime = 0;
       rafId = requestAnimationFrame(tick);
     }
   });
@@ -426,7 +492,6 @@ export function initMobileMenu() {
 }
 
 export function initStudioMotion() {
-  initMaskedHeadings();
   initArcCarousel();
   initScrollQuote();
   initServicesShowcase();
