@@ -35,6 +35,7 @@ export type WorkItem = {
   href: string;
   cta: string;
   external?: boolean;
+  isVideo?: boolean;
 };
 
 export type PillarItem = {
@@ -79,7 +80,7 @@ export const heroShowcase: ShowcaseItem[] = [
     subtitle: 'FastMCP · Docker · Auth & Cost Caps',
     tag: 'AI Workflows',
     tone: 'sky',
-    image: '/images/showcase/mcp-architecture.jpg',
+    image: '/images/showcase/diagram-mcp.svg',
     href: '#services',
   },
   {
@@ -107,7 +108,7 @@ export const heroShowcase: ShowcaseItem[] = [
     subtitle: 'AWS S3 Vectors · Qdrant · OpenSearch',
     tag: 'Cloud AI',
     tone: 'amber',
-    image: '/images/showcase/aws-vectors.jpg',
+    image: '/images/showcase/diagram-rag.svg',
     href: '#services',
   },
   {
@@ -116,7 +117,7 @@ export const heroShowcase: ShowcaseItem[] = [
     subtitle: 'Kafka · ClickHouse · ECS Observability',
     tag: 'Deep Engineering',
     tone: 'teal',
-    image: '/images/showcase/distributed-systems.jpg',
+    image: '/images/showcase/diagram-kafka.svg',
     href: studioMeta.links.medium,
     external: true,
   },
@@ -137,7 +138,7 @@ export const services: ServiceItem[] = [
       'Auth, rate limiting, dead-letter retries, and token cost metering',
       'Clean repository, runbooks, and full async Loom handoff',
     ],
-    image: '/images/showcase/mcp-architecture.jpg',
+    image: '/images/showcase/diagram-mcp.svg',
     imageCaption: 'Production MCP & agentic pipeline architecture',
     icon: 'mcp',
   },
@@ -191,7 +192,7 @@ export const services: ServiceItem[] = [
       'Database, queue, vector search, and cloud cost optimization',
       'One focused weekly sync in US East morning / EU afternoon',
     ],
-    image: '/images/showcase/distributed-systems.jpg',
+    image: '/images/showcase/diagram-kafka.svg',
     imageCaption: 'Observability, idempotency, and backend scale tuning',
     icon: 'architect',
   },
@@ -228,11 +229,12 @@ export const featuredWork: WorkItem[] = [
     title: 'MCP Servers, AI Agents & AWS Vectors',
     description:
       'Public hands-on architecture guides covering remote FastMCP deployment in Docker, S3 Vectors, Step Functions, and local LLMs.',
-    tone: 'sky',
-    image: '/images/showcase/aws-vectors.jpg',
+    tone: 'amber',
+    image: '/images/showcase/youtube-thumb.jpg',
     href: studioMeta.links.youtube,
     cta: 'Watch channel',
     external: true,
+    isVideo: true,
   },
   {
     eyebrow: 'Writing · Distributed Systems',
@@ -240,8 +242,8 @@ export const featuredWork: WorkItem[] = [
     title: 'Kafka, ClickHouse & ECS Observability',
     description:
       'Production backend breakdowns on idempotent Kafka producers, ClickHouse partitioning, and Prometheus metrics on Amazon ECS.',
-    tone: 'emerald',
-    image: '/images/showcase/distributed-systems.jpg',
+    tone: 'teal',
+    image: '/images/showcase/diagram-kafka.svg',
     href: studioMeta.links.medium,
     cta: 'Read articles',
     external: true,

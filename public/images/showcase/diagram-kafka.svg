@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none" role="img" aria-label="Distributed Kafka, ClickHouse, and Amazon ECS observability architecture diagram">
+  <defs>
+    <pattern id="kafka-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#CBD5E1" opacity="0.55" />
+    </pattern>
+    <filter id="kafka-shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+    <marker id="kafka-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B" />
+    </marker>
+    <style>
+      .f-sans { font-family: 'Onest Variable', 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .f-mono { font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Soft pastel architectural canvas -->
+  <rect width="800" height="500" fill="#F8FAFC" />
+  <rect width="800" height="500" fill="url(#kafka-grid)" />
+
+  <!-- Subtle pastel washes -->
+  <ellipse cx="140" cy="410" rx="230" ry="130" fill="#D8EEEF" opacity="0.55" />
+  <ellipse cx="670" cy="95" rx="210" ry="120" fill="#F8E6DA" opacity="0.45" />
+
+  <!-- Header bar -->
+  <text x="44" y="48" class="f-mono" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#64748B">ARCHITECTURE · EVENT &amp; TELEMETRY PIPELINE</text>
+  <rect x="602" y="28" width="154" height="28" rx="14" fill="#EDFAFA" stroke="#99F6E4" stroke-width="1.2" />
+  <circle cx="620" cy="42" r="4" fill="#0D9488" />
+  <text x="632" y="46" class="f-mono" font-size="11" font-weight="500" fill="#0F766E">acks=all · 0 drop</text>
+
+  <!-- Main connectors -->
+  <line x1="226" y1="194" x2="266" y2="194" stroke="#64748B" stroke-width="1.8" marker-end="url(#kafka-arrow)" />
+  <path d="M 508 164 L 532 164 L 532 142 L 552 142" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#kafka-arrow)" />
+  <path d="M 508 224 L 532 224 L 532 246 L 552 246" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#kafka-arrow)" />
+
+  <!-- Dashed telemetry taps down into Observability plane -->
+  <line x1="135" y1="286" x2="135" y2="338" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#kafka-arrow)" />
+  <line x1="389" y1="292" x2="389" y2="338" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#kafka-arrow)" />
+  <line x1="656" y1="292" x2="656" y2="338" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#kafka-arrow)" />
+
+  <!-- NODE 1: Producers -->
+  <g filter="url(#kafka-shadow)">
+    <rect x="44" y="102" width="182" height="184" rx="18" fill="#FFF1E8" stroke="#FED7AA" stroke-width="1.4" />
+  </g>
+  <text x="64" y="130" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#C2410C">PRODUCERS</text>
+  <text x="64" y="155" class="f-sans" font-size="17" font-weight="600" fill="#171717">API &amp; Workers</text>
+  <text x="64" y="176" class="f-sans" font-size="12" fill="#4B5563">Idempotent delivery</text>
+
+  <rect x="64" y="194" width="142" height="32" rx="9" fill="#FFFFFF" stroke="#FDE2CC" stroke-width="1" />
+  <text x="135" y="214" text-anchor="middle" class="f-mono" font-size="11" font-weight="500" fill="#9A3412">idempotence=true</text>
+
+  <rect x="64" y="234" width="142" height="32" rx="9" fill="#FFFFFF" stroke="#FDE2CC" stroke-width="1" />
+  <text x="135" y="254" text-anchor="middle" class="f-mono" font-size="11" font-weight="500" fill="#334155">Batch + snappy</text>
+
+  <!-- NODE 2: Kafka Partitioned Log -->
+  <g filter="url(#kafka-shadow)">
+    <rect x="270" y="96" width="238" height="196" rx="18" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.6" />
+  </g>
+  <rect x="288" y="114" width="136" height="24" rx="12" fill="#EDFAFA" stroke="#99F6E4" stroke-width="1" />
+  <text x="356" y="130" text-anchor="middle" class="f-mono" font-size="10.5" font-weight="600" fill="#0F766E">APACHE KAFKA</text>
+
+  <text x="288" y="164" class="f-sans" font-size="18" font-weight="600" fill="#171717">Partitioned Topics</text>
+
+  <!-- 3 Partition visual lanes -->
+  <text x="288" y="196" class="f-mono" font-size="10.5" font-weight="600" fill="#64748B">P0</text>
+  <rect x="314" y="182" width="38" height="20" rx="5" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="1" />
+  <rect x="358" y="182" width="38" height="20" rx="5" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="1" />
+  <rect x="402" y="182" width="38" height="20" rx="5" fill="#99F6E4" stroke="#2DD4BF" stroke-width="1" />
+  <rect x="446" y="182" width="44" height="20" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" />
+
+  <text x="288" y="228" class="f-mono" font-size="10.5" font-weight="600" fill="#64748B">P1</text>
+  <rect x="314" y="214" width="38" height="20" rx="5" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1" />
+  <rect x="358" y="214" width="38" height="20" rx="5" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1" />
+  <rect x="402" y="214" width="38" height="20" rx="5" fill="#BAE6FD" stroke="#38BDF8" stroke-width="1" />
+  <rect x="446" y="214" width="44" height="20" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" />
+
+  <text x="288" y="260" class="f-mono" font-size="10.5" font-weight="600" fill="#64748B">P2</text>
+  <rect x="314" y="246" width="38" height="20" rx="5" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1" />
+  <rect x="358" y="246" width="38" height="20" rx="5" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1" />
+  <rect x="402" y="246" width="38" height="20" rx="5" fill="#E0E7FF" stroke="#A5B4FC" stroke-width="1" />
+  <rect x="446" y="246" width="44" height="20" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" />
+
+  <!-- NODE 3A: ClickHouse -->
+  <g filter="url(#kafka-shadow)">
+    <rect x="556" y="96" width="200" height="90" rx="16" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.4" />
+  </g>
+  <text x="574" y="122" class="f-mono" font-size="10" font-weight="600" letter-spacing="0.8" fill="#3730A3">ANALYTICS OLAP</text>
+  <text x="574" y="147" class="f-sans" font-size="16.5" font-weight="600" fill="#171717">ClickHouse</text>
+  <text x="574" y="168" class="f-sans" font-size="12" fill="#4B5563">Partitioned rollups · TTL</text>
+
+  <!-- NODE 3B: Postgres + DLQ -->
+  <g filter="url(#kafka-shadow)">
+    <rect x="556" y="202" width="200" height="90" rx="16" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.4" />
+  </g>
+  <text x="574" y="228" class="f-mono" font-size="10" font-weight="600" letter-spacing="0.8" fill="#047857">STATE &amp; REPLAY</text>
+  <text x="574" y="253" class="f-sans" font-size="16.5" font-weight="600" fill="#171717">Postgres + DLQ</text>
+  <text x="574" y="274" class="f-sans" font-size="12" fill="#4B5563">Safe replay &amp; outbox sinks</text>
+
+  <!-- BOTTOM OBSERVABILITY PLANE -->
+  <g filter="url(#kafka-shadow)">
+    <rect x="44" y="344" width="712" height="110" rx="18" fill="#ECF5FF" stroke="#BAE6FD" stroke-width="1.4" />
+  </g>
+  <text x="68" y="374" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.9" fill="#0369A1">OBSERVABILITY · AMAZON ECS</text>
+  <rect x="572" y="356" width="160" height="24" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1" />
+  <text x="652" y="371.5" text-anchor="middle" class="f-mono" font-size="10" font-weight="600" fill="#0369A1">Prometheus · Grafana</text>
+
+  <!-- 3 observability cards inside observability plane -->
+  <rect x="68" y="390" width="206" height="46" rx="11" fill="#FFFFFF" stroke="#D6E6F7" stroke-width="1" />
+  <text x="84" y="408" class="f-mono" font-size="10" font-weight="500" fill="#64748B">CONSUMER LAG</text>
+  <text x="84" y="427" class="f-sans" font-size="13.5" font-weight="600" fill="#047857">Partition lag alerts</text>
+
+  <rect x="297" y="390" width="206" height="46" rx="11" fill="#FFFFFF" stroke="#D6E6F7" stroke-width="1" />
+  <text x="313" y="408" class="f-mono" font-size="10" font-weight="500" fill="#64748B">DELIVERY SAFETY</text>
+  <text x="313" y="427" class="f-sans" font-size="13.5" font-weight="600" fill="#0369A1">Idempotent + DLQ replay</text>
+
+  <rect x="526" y="390" width="206" height="46" rx="11" fill="#FFFFFF" stroke="#D6E6F7" stroke-width="1" />
+  <text x="542" y="408" class="f-mono" font-size="10" font-weight="500" fill="#64748B">SLO TELEMETRY</text>
+  <text x="542" y="427" class="f-sans" font-size="13.5" font-weight="600" fill="#0F766E">P99 latency &amp; traces</text>
+</svg>

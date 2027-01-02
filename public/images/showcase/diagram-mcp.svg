@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none" role="img" aria-label="Custom remote MCP server and production AI workflow architecture diagram">
+  <defs>
+    <pattern id="mcp-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#CBD5E1" opacity="0.55" />
+    </pattern>
+    <filter id="mcp-shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+    <marker id="mcp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B" />
+    </marker>
+    <style>
+      .f-sans { font-family: 'Onest Variable', 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .f-mono { font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Soft pastel architectural canvas -->
+  <rect width="800" height="500" fill="#F8FAFC" />
+  <rect width="800" height="500" fill="url(#mcp-grid)" />
+
+  <!-- Subtle corner pastel washes -->
+  <ellipse cx="130" cy="70" rx="220" ry="130" fill="#E3EAF9" opacity="0.45" />
+  <ellipse cx="690" cy="430" rx="220" ry="130" fill="#D9EFE6" opacity="0.42" />
+
+  <!-- Header bar -->
+  <text x="44" y="48" class="f-mono" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#64748B">ARCHITECTURE · REMOTE MCP RUNTIME</text>
+  <rect x="606" y="28" width="150" height="28" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2" />
+  <circle cx="624" cy="42" r="4" fill="#10B981" />
+  <text x="636" y="46" class="f-mono" font-size="11" font-weight="500" fill="#047857">metered · safe</text>
+
+  <!-- Connector: Clients -> MCP Server -->
+  <line x1="224" y1="192" x2="274" y2="192" stroke="#64748B" stroke-width="1.8" marker-end="url(#mcp-arrow)" />
+  <rect x="230" y="162" width="42" height="20" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="251" y="175.5" text-anchor="middle" class="f-mono" font-size="9" font-weight="500" fill="#475569">HTTPS</text>
+
+  <!-- Connector: MCP Server -> Top & Bottom right boxes -->
+  <path d="M 514 168 L 538 168 L 538 144 L 560 144" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#mcp-arrow)" />
+  <path d="M 514 218 L 538 218 L 538 242 L 560 242" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#mcp-arrow)" />
+
+  <!-- Connector: MCP Server -> Guardrails bar -->
+  <line x1="396" y1="286" x2="396" y2="338" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#mcp-arrow)" />
+
+  <!-- COLUMN 1: AI Clients -->
+  <g filter="url(#mcp-shadow)">
+    <rect x="44" y="96" width="180" height="190" rx="18" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.4" />
+  </g>
+  <text x="64" y="124" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.9" fill="#3730A3">CLIENTS</text>
+  <text x="64" y="148" class="f-sans" font-size="17" font-weight="600" fill="#171717">AI Agents</text>
+
+  <rect x="62" y="164" width="144" height="30" rx="9" fill="#FFFFFF" stroke="#DDE4FB" stroke-width="1" />
+  <circle cx="78" cy="179" r="3.5" fill="#6366F1" />
+  <text x="90" y="183" class="f-sans" font-size="12" font-weight="500" fill="#334155">Claude / Cursor</text>
+
+  <rect x="62" y="202" width="144" height="30" rx="9" fill="#FFFFFF" stroke="#DDE4FB" stroke-width="1" />
+  <circle cx="78" cy="217" r="3.5" fill="#3B82F6" />
+  <text x="90" y="221" class="f-sans" font-size="12" font-weight="500" fill="#334155">Internal Copilots</text>
+
+  <rect x="62" y="240" width="144" height="30" rx="9" fill="#FFFFFF" stroke="#DDE4FB" stroke-width="1" />
+  <circle cx="78" cy="255" r="3.5" fill="#0EA5E9" />
+  <text x="90" y="259" class="f-sans" font-size="12" font-weight="500" fill="#334155">App Webhooks</text>
+
+  <!-- COLUMN 2: Center FastMCP Server -->
+  <g filter="url(#mcp-shadow)">
+    <rect x="278" y="96" width="236" height="190" rx="18" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6" />
+  </g>
+  <rect x="296" y="114" width="132" height="24" rx="12" fill="#ECF5FF" stroke="#BAE6FD" stroke-width="1" />
+  <text x="362" y="130" text-anchor="middle" class="f-mono" font-size="10.5" font-weight="600" fill="#0369A1">FASTMCP · DOCKER</text>
+
+  <text x="296" y="166" class="f-sans" font-size="18.5" font-weight="600" fill="#171717">Remote MCP Server</text>
+  <text x="296" y="186" class="f-sans" font-size="12" fill="#5C6066">Typed tools with strict schemas</text>
+
+  <!-- 2x2 capability pills inside center card -->
+  <rect x="296" y="202" width="96" height="29" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <text x="344" y="220.5" text-anchor="middle" class="f-mono" font-size="10.5" font-weight="500" fill="#1E293B">OAuth / JWT</text>
+
+  <rect x="400" y="202" width="96" height="29" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <text x="448" y="220.5" text-anchor="middle" class="f-mono" font-size="10.5" font-weight="500" fill="#1E293B">Rate Limits</text>
+
+  <rect x="296" y="239" width="96" height="29" rx="8" fill="#ECF5FF" stroke="#BAE6FD" stroke-width="1" />
+  <text x="344" y="257.5" text-anchor="middle" class="f-mono" font-size="10.5" font-weight="500" fill="#0369A1">Cost Caps</text>
+
+  <rect x="400" y="239" width="96" height="29" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1" />
+  <text x="448" y="257.5" text-anchor="middle" class="f-mono" font-size="10.5" font-weight="500" fill="#047857">Evals + Logs</text>
+
+  <!-- COLUMN 3: Top (Tools & Data) + Bottom (Queues & DLQ) -->
+  <g filter="url(#mcp-shadow)">
+    <rect x="564" y="96" width="192" height="88" rx="16" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.4" />
+  </g>
+  <text x="582" y="122" class="f-mono" font-size="10" font-weight="600" letter-spacing="0.8" fill="#047857">TOOL EXECUTION</text>
+  <text x="582" y="146" class="f-sans" font-size="16" font-weight="600" fill="#171717">APIs &amp; Postgres</text>
+  <text x="582" y="167" class="f-sans" font-size="12" fill="#4B5563">Scoped read / write access</text>
+
+  <g filter="url(#mcp-shadow)">
+    <rect x="564" y="198" width="192" height="88" rx="16" fill="#FEF7E6" stroke="#FDE68A" stroke-width="1.4" />
+  </g>
+  <text x="582" y="224" class="f-mono" font-size="10" font-weight="600" letter-spacing="0.8" fill="#B45309">ASYNC WORKERS</text>
+  <text x="582" y="248" class="f-sans" font-size="16" font-weight="600" fill="#171717">Retries &amp; DLQ</text>
+  <text x="582" y="269" class="f-sans" font-size="12" fill="#4B5563">Step Functions · idempotent</text>
+
+  <!-- BOTTOM GUARDRAIL RAIL -->
+  <g filter="url(#mcp-shadow)">
+    <rect x="44" y="344" width="712" height="106" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3" />
+  </g>
+  <text x="68" y="372" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.9" fill="#64748B">PRODUCTION GUARANTEES</text>
+
+  <!-- 3 metric boxes inside guardrail bar -->
+  <rect x="68" y="386" width="206" height="46" rx="11" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <text x="82" y="405" class="f-mono" font-size="10" font-weight="600" fill="#3730A3">TOKEN BUDGETS</text>
+  <text x="82" y="423" class="f-sans" font-size="12.5" font-weight="500" fill="#171717">Per-tenant hard caps</text>
+
+  <rect x="297" y="386" width="206" height="46" rx="11" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <text x="311" y="405" class="f-mono" font-size="10" font-weight="600" fill="#0369A1">FULL TRACING</text>
+  <text x="311" y="423" class="f-sans" font-size="12.5" font-weight="500" fill="#171717">Latency &amp; payload audit</text>
+
+  <rect x="526" y="386" width="206" height="46" rx="11" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <text x="540" y="405" class="f-mono" font-size="10" font-weight="600" fill="#047857">CLOUD OWNERSHIP</text>
+  <text x="540" y="423" class="f-sans" font-size="12.5" font-weight="500" fill="#171717">Your VPC · AWS ECS</text>
+</svg>

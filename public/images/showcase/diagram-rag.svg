@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none" role="img" aria-label="Production RAG and vector search pipeline architecture diagram">
+  <defs>
+    <pattern id="rag-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#CBD5E1" opacity="0.55" />
+    </pattern>
+    <filter id="rag-shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+    <marker id="rag-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B" />
+    </marker>
+    <style>
+      .f-sans { font-family: 'Onest Variable', 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .f-mono { font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Soft pastel architectural canvas -->
+  <rect width="800" height="500" fill="#F8FAFC" />
+  <rect width="800" height="500" fill="url(#rag-grid)" />
+
+  <!-- Subtle pastel washes -->
+  <ellipse cx="140" cy="110" rx="220" ry="130" fill="#F5EAD2" opacity="0.5" />
+  <ellipse cx="660" cy="390" rx="230" ry="140" fill="#E3EAF9" opacity="0.5" />
+
+  <!-- Header bar -->
+  <text x="44" y="48" class="f-mono" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#64748B">ARCHITECTURE · PRODUCTION RAG &amp; VECTORS</text>
+  <rect x="596" y="28" width="160" height="28" rx="14" fill="#FEF7E6" stroke="#FDE68A" stroke-width="1.2" />
+  <circle cx="614" cy="42" r="4" fill="#D97706" />
+  <text x="626" y="46" class="f-mono" font-size="11" font-weight="500" fill="#B45309">hybrid · grounded</text>
+
+  <!-- Connectors: Top ingestion row (left -> right) -->
+  <line x1="244" y1="146" x2="286" y2="146" stroke="#64748B" stroke-width="1.8" marker-end="url(#rag-arrow)" />
+  <line x1="496" y1="146" x2="538" y2="146" stroke="#64748B" stroke-width="1.8" marker-end="url(#rag-arrow)" />
+
+  <!-- Vertical connector from Vector Index down to Hybrid Search -->
+  <line x1="650" y1="202" x2="650" y2="250" stroke="#0369A1" stroke-width="1.8" marker-end="url(#rag-arrow)" />
+  <rect x="606" y="216" width="88" height="20" rx="6" fill="#ECF5FF" stroke="#BAE6FD" stroke-width="1" />
+  <text x="650" y="229.5" text-anchor="middle" class="f-mono" font-size="9.5" font-weight="600" fill="#0369A1">top-k query</text>
+
+  <!-- Connectors: Bottom query row (right -> left) -->
+  <line x1="544" y1="308" x2="500" y2="308" stroke="#64748B" stroke-width="1.8" marker-end="url(#rag-arrow)" />
+  <line x1="290" y1="308" x2="248" y2="308" stroke="#64748B" stroke-width="1.8" marker-end="url(#rag-arrow)" />
+
+  <!-- TOP ROW: INGESTION & INDEXING -->
+  <!-- 01 Ingest -->
+  <g filter="url(#rag-shadow)">
+    <rect x="44" y="92" width="200" height="108" rx="18" fill="#FEF7E6" stroke="#FDE68A" stroke-width="1.4" />
+  </g>
+  <text x="64" y="120" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#B45309">01 · INGEST</text>
+  <text x="64" y="147" class="f-sans" font-size="17" font-weight="600" fill="#171717">Docs &amp; DB Sync</text>
+  <text x="64" y="170" class="f-sans" font-size="12" fill="#4B5563">Semantic chunks + ACL tags</text>
+
+  <!-- 02 Embed -->
+  <g filter="url(#rag-shadow)">
+    <rect x="290" y="92" width="206" height="108" rx="18" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.4" />
+  </g>
+  <text x="310" y="120" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#3730A3">02 · EMBED</text>
+  <text x="310" y="147" class="f-sans" font-size="17" font-weight="600" fill="#171717">Batch Vectors</text>
+  <text x="310" y="170" class="f-sans" font-size="12" fill="#4B5563">Deduped · cached pipeline</text>
+
+  <!-- 03 Vector Store -->
+  <g filter="url(#rag-shadow)">
+    <rect x="544" y="92" width="212" height="108" rx="18" fill="#ECF5FF" stroke="#93C5FD" stroke-width="1.5" />
+  </g>
+  <text x="564" y="120" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#0369A1">03 · VECTOR INDEX</text>
+  <text x="564" y="147" class="f-sans" font-size="17" font-weight="600" fill="#171717">S3 Vectors / Qdrant</text>
+  <text x="564" y="170" class="f-sans" font-size="12" fill="#4B5563">Tenant-isolated namespaces</text>
+
+  <!-- BOTTOM ROW: RETRIEVAL & GROUNDED OUTPUT -->
+  <!-- 04 Hybrid Search -->
+  <g filter="url(#rag-shadow)">
+    <rect x="544" y="254" width="212" height="108" rx="18" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" />
+  </g>
+  <text x="564" y="282" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#0369A1">04 · RETRIEVE</text>
+  <text x="564" y="309" class="f-sans" font-size="17" font-weight="600" fill="#171717">Hybrid + Rerank</text>
+  <text x="564" y="332" class="f-sans" font-size="12" fill="#4B5563">Dense vectors + BM25 score</text>
+
+  <!-- 05 Context Packing -->
+  <g filter="url(#rag-shadow)">
+    <rect x="290" y="254" width="206" height="108" rx="18" fill="#FFF1E8" stroke="#FED7AA" stroke-width="1.4" />
+  </g>
+  <text x="310" y="282" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#C2410C">05 · CONTEXT</text>
+  <text x="310" y="309" class="f-sans" font-size="17" font-weight="600" fill="#171717">Budget &amp; Citations</text>
+  <text x="310" y="332" class="f-sans" font-size="12" fill="#4B5563">Source IDs · token ceiling</text>
+
+  <!-- 06 Grounded LLM -->
+  <g filter="url(#rag-shadow)">
+    <rect x="44" y="254" width="200" height="108" rx="18" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5" />
+  </g>
+  <text x="64" y="282" class="f-mono" font-size="10.5" font-weight="600" letter-spacing="0.8" fill="#047857">06 · GENERATE</text>
+  <text x="64" y="309" class="f-sans" font-size="17" font-weight="600" fill="#171717">Grounded Answer</text>
+  <text x="64" y="332" class="f-sans" font-size="12" fill="#4B5563">Verified refs + eval checks</text>
+
+  <!-- Bottom architecture summary strip -->
+  <g filter="url(#rag-shadow)">
+    <rect x="44" y="396" width="712" height="58" rx="15" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+  </g>
+  <circle cx="72" cy="425" r="4.5" fill="#D97706" />
+  <text x="86" y="429.5" class="f-sans" font-size="13" font-weight="500" fill="#171717">S3 Vectors · Qdrant · OpenSearch</text>
+
+  <line x1="340" y1="411" x2="340" y2="439" stroke="#E2E8F0" stroke-width="1.2" />
+  <circle cx="364" cy="425" r="4.5" fill="#6366F1" />
+  <text x="378" y="429.5" class="f-sans" font-size="13" font-weight="500" fill="#171717">Strict tenant ACL filtering</text>
+
+  <line x1="572" y1="411" x2="572" y2="439" stroke="#E2E8F0" stroke-width="1.2" />
+  <circle cx="596" cy="425" r="4.5" fill="#10B981" />
+  <text x="610" y="429.5" class="f-sans" font-size="13" font-weight="500" fill="#171717">Offline eval suite</text>
+</svg>
