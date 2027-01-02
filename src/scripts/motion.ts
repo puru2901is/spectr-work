@@ -104,15 +104,31 @@ export function initArcCarousel() {
   };
 
   cards.forEach((card, idx) => {
-    card.addEventListener('pointerenter', () => {
+    card.addEventListener('dragstart', (e) => e.preventDefault());
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
       hoveredIndex = idx;
       targetSpeed = 0;
     });
-    card.addEventListener('pointerleave', () => {
+    card.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
       hoveredIndex = -1;
       targetSpeed = reducedMotion() ? 0 : 0.42;
     });
   });
+
+  const endDrag = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    stage.style.cursor = 'grab';
+    if (dragMoved) {
+      setTimeout(() => {
+        dragMoved = false;
+      }, 0);
+    }
+  };
+
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
 
   stage.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -132,16 +148,8 @@ export function initArcCarousel() {
     offset = (dragStartOffset - dx + totalWidth * 4) % totalWidth;
   });
 
-  window.addEventListener('pointerup', () => {
-    if (!isDragging) return;
-    isDragging = false;
-    stage.style.cursor = 'grab';
-    if (dragMoved) {
-      setTimeout(() => {
-        dragMoved = false;
-      }, 0);
-    }
-  });
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
 
   cards.forEach((card) => {
     card.addEventListener('click', (e) => {
@@ -241,7 +249,9 @@ export function initServicesShowcase() {
   cards.forEach((card) => {
     const id = card.dataset.serviceCard;
     if (!id) return;
-    card.addEventListener('pointerenter', () => activate(id));
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') activate(id);
+    });
     card.addEventListener('click', () => activate(id));
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -266,10 +276,8 @@ export function initFaqTabs() {
 
   const moveIndicator = (activeTab: HTMLElement) => {
     if (!indicator || !tabBar) return;
-    const barRect = tabBar.getBoundingClientRect();
-    const tabRect = activeTab.getBoundingClientRect();
-    indicator.style.width = `${tabRect.width}px`;
-    indicator.style.transform = `translateX(${tabRect.left - barRect.left}px)`;
+    indicator.style.width = `${activeTab.offsetWidth}px`;
+    indicator.style.transform = `translateX(${activeTab.offsetLeft}px)`;
   };
 
   const selectTab = (id: string) => {
