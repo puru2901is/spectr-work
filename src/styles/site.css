@@ -515,12 +515,12 @@ button {
    PROOF & TECH TRUST STRIP
    ========================================================================== */
 .stack-strip {
-  padding: clamp(28px, 3.8vw, 44px) 0 12px 0;
+  padding: clamp(28px, 3.6vw, 42px) 0 0 0;
   text-align: center;
 }
 
 .proof-line {
-  margin: 0 auto 14px auto;
+  margin: 0 auto;
   font-size: 14.5px;
   line-height: 1.5;
   color: var(--ink-soft);
