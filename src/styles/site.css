@@ -519,27 +519,20 @@ button {
   text-align: center;
 }
 
-.proof-bar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 9px 20px;
-  margin-bottom: 20px;
-  font-size: 13.5px;
+.proof-line {
+  margin: 0 auto 14px auto;
+  font-size: 14.5px;
+  line-height: 1.5;
   color: var(--ink-soft);
 }
 
-.proof-bar strong {
+.proof-line strong {
   font-weight: 500;
   color: var(--ink);
 }
 
-.proof-bar__sep {
+.proof-line__sep {
+  margin-inline: 8px;
   color: var(--line-strong);
 }
 
@@ -1660,10 +1653,6 @@ button {
   }
   .mobile-menu-btn {
     display: inline-flex;
-  }
-  .proof-bar {
-    border-radius: 18px;
-    padding: 10px 14px;
   }
   .work-grid,
   .blog-list,
